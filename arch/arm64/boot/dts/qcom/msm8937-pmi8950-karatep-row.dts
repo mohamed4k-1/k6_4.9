@@ -28,11 +28,11 @@
 	};
 };
 
-&pmi8950_charger {
+&qpnp_smbcharger {
 	qcom,float-voltage-mv = <4400>;
 };
 
-&pmi8950_fg {
+&qpnp_fg {
 	qcom,thermal-coefficients = [DA 86 F0 50 08 3C];
 	qcom,fg-cutoff-voltage-mv = <3300>;
 };
