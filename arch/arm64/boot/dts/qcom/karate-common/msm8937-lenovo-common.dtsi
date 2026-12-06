@@ -43,7 +43,7 @@
 };
 
 &soc {
-	sound {
+        int_codec: sound {
 		qcom,model = "msm8952-sku1-snd-card";
 		qcom,msm-mbhc-hphl-swh = <0x1>;
 		qcom,msm-mbhc-gnd-swh = <0x1>;
@@ -81,6 +81,12 @@
 			"AMIC1", "MIC BIAS External",
 			"AMIC2", "MIC BIAS Internal2",
 			"AMIC3", "MIC BIAS External";
+		/delete-property/ asoc-wsa-codec-names;
+		/delete-property/ asoc-wsa-codec-prefixes;
+		/delete-property/ msm-vdd-wsa-switch-supply;
+		/delete-property/ qcom,msm-vdd-wsa-switch-voltage;
+		/delete-property/ qcom,msm-vdd-wsa-switch-current;
+                /delete-property/ qcom,cdc-us-euro-gpios;
 	};
 
 	fpc1020: fpc1020 {
@@ -530,3 +536,23 @@
 &apps_iommu {
 		qcom,no-aarch64;
 	};
+
+&wsa881x_i2c_f {
+	status = "disabled";
+};
+
+&wsa881x_i2c_45 {
+	status = "disabled";
+};
+
+&wsa881x_analog_vi_gpio {
+	status = "disabled";
+};
+
+&wsa881x_analog_clk_gpio {
+	status = "disabled";
+};
+
+&wsa881x_analog_reset_gpio {
+	status = "disabled";
+};
