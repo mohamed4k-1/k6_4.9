@@ -1781,37 +1781,60 @@ static const struct attribute_group fts_ts_attr_group = {
 
 static int fts_proc_init(struct fts_ts_data *data)
 {
-       struct i2c_client *client = data->client;
+	struct i2c_client *client = data->client;
+	int ret = 0;
+	char *kobj_path;
+	const char *path;
+	char *key_disabler_sysfs_node = NULL;
+	char *double_tap_sysfs_node = NULL;
+	struct proc_dir_entry *proc_entry_tp = NULL;
+	struct proc_dir_entry *proc_symlink_tmp = NULL;
 
-       int ret = 0;
-       char *buf, *path = NULL;
-       char *key_disabler_sysfs_node;
-       struct proc_dir_entry *proc_entry_tp = NULL;
-       struct proc_dir_entry *proc_symlink_tmp = NULL;
+	kobj_path = kobject_get_path(&client->dev.kobj, GFP_KERNEL);
+	path = kobj_path ? kobj_path : "/devices/platform/soc/78b7000.i2c/i2c-3/3-0038";
 
-       buf = kzalloc(sizeof(struct fts_ts_data), GFP_KERNEL);
-       if (buf)
-               path = "/devices/soc/78b7000.i2c/i2c-3/3-0038";
+	proc_entry_tp = proc_mkdir("touchpanel", NULL);
+	if (proc_entry_tp == NULL) {
+		dev_err(&client->dev, "Couldn't create touchpanel dir in procfs\n");
+		ret = -ENOMEM;
+		goto out;
+	}
 
-       proc_entry_tp = proc_mkdir("touchpanel", NULL);
-       if (proc_entry_tp == NULL) {
-               dev_err(&client->dev, "Couldn't create touchpanel dir in procfs\n");
-               ret = -ENOMEM;
-       }
+	key_disabler_sysfs_node = kasprintf(GFP_KERNEL, "/sys%s/%s",
+					    path, "disable_keys");
+	if (key_disabler_sysfs_node) {
+		proc_symlink_tmp = proc_symlink("capacitive_keys_enable",
+						proc_entry_tp,
+						key_disabler_sysfs_node);
+		if (proc_symlink_tmp == NULL) {
+			dev_err(&client->dev,
+				"Couldn't create capacitive_keys_enable symlink\n");
+			ret = -ENOMEM;
+		}
+	} else {
+		ret = -ENOMEM;
+	}
 
-       key_disabler_sysfs_node = kzalloc(sizeof(struct fts_ts_data), GFP_KERNEL);
-       if (key_disabler_sysfs_node)
-               sprintf(key_disabler_sysfs_node, "/sys%s/%s", path, "disable_keys");
-       proc_symlink_tmp = proc_symlink("capacitive_keys_enable",
-                       proc_entry_tp, key_disabler_sysfs_node);
-       if (proc_symlink_tmp == NULL) {
-               dev_err(&client->dev, "Couldn't create capacitive_keys_enable symlink\n");
-               ret = -ENOMEM;
-       }
+	double_tap_sysfs_node = kasprintf(GFP_KERNEL, "/sys%s/%s",
+					  path, "wake_gesture");
+	if (double_tap_sysfs_node) {
+		proc_symlink_tmp = proc_symlink("double_tap_enable",
+						proc_entry_tp,
+						double_tap_sysfs_node);
+		if (proc_symlink_tmp == NULL) {
+			dev_err(&client->dev,
+				"Couldn't create double_tap_enable symlink\n");
+			ret = -ENOMEM;
+		}
+	} else {
+		ret = -ENOMEM;
+	}
 
-       kfree(buf);
-       kfree(key_disabler_sysfs_node);
-       return ret;
+	kfree(double_tap_sysfs_node);
+	kfree(key_disabler_sysfs_node);
+out:
+	kfree(kobj_path);
+	return ret;
 }
 
 /*******************************************************************************

@@ -45,6 +45,8 @@
 #include <linux/pm_wakeup.h>
 #include <soc/qcom/scm.h>
 
+extern struct kset *devices_kset;
+
 #define FPC1020_RESET_LOW_US 1000
 #define FPC1020_RESET_HIGH1_US 100
 #define FPC1020_RESET_HIGH2_US 1250
@@ -292,6 +294,23 @@ static int fpc1020_probe(struct platform_device *pdev)
 	if (rc) {
 		dev_err(dev, "could not create sysfs\n");
 		goto exit;
+	}
+
+	/*
+	 * Legacy proprietary fingerprint blobs and init scripts access
+	 * /sys/devices/soc/soc:fpc1020/{irq,wakeup_enable}; keep a compat link.
+	 */
+	{
+		struct kobject *soc_kobj;
+
+		soc_kobj = kobject_create_and_add("soc", &devices_kset->kobj);
+		if (soc_kobj) {
+			if (sysfs_create_link(soc_kobj, &dev->kobj,
+					      "soc:fpc1020"))
+				dev_warn(dev, "failed to create soc:fpc1020 symlink\n");
+		} else {
+			dev_warn(dev, "failed to create /sys/devices/soc kobject\n");
+		}
 	}
 
 	rc = gpio_direction_output(fpc1020->rst_gpio, 1);
