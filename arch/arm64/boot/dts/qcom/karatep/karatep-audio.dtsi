@@ -61,6 +61,8 @@
 };
 
 &i2c_5 {
+	status = "okay";
+
 	aw87319@58 {
 		compatible = "awinic,aw87319";
 		reg = <0x58>;
