@@ -29,7 +29,6 @@
 #include <linux/gameport.h>
 #include <linux/moduleparam.h>
 #include <linux/mutex.h>
-#include <linux/wakelock.h>
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #define AW87319_RST          (GPIO11|0x80000000)
