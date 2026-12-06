@@ -26,6 +26,7 @@ endif
 ifeq ($(CONFIG_MACH_LENOVO_KARATEP), y)
 export
 export CONFIG_SND_SOC_AW87319=y
+export CONFIG_SND_SOC_TS3A227E=y
 endif
 
 # Use USERINCLUDE when you must reference the UAPI directories only.
