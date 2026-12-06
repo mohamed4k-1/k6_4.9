@@ -349,7 +349,12 @@ int adreno_ringbuffer_probe(struct adreno_device *adreno_dev, bool nopreempt)
 	struct kgsl_device *device = KGSL_DEVICE(adreno_dev);
 	struct adreno_gpudev *gpudev = ADRENO_GPU_DEVICE(adreno_dev);
 	int i;
-	unsigned int priv = KGSL_MEMDESC_RANDOM | KGSL_MEMDESC_PRIVILEGED;
+	/*
+	 * A5xx/older targets emit unprivileged CP_WHERE_AM_I / RPTR writes to
+	 * device->scratch; marking it privileged causes SMMU write permission faults.
+	 */
+	unsigned int priv = KGSL_MEMDESC_RANDOM |
+		(adreno_is_a6xx(adreno_dev) ? KGSL_MEMDESC_PRIVILEGED : 0);
 	int status = -ENOMEM;
 
 	if (!adreno_is_a3xx(adreno_dev)) {
