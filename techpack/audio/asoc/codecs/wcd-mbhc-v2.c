@@ -425,7 +425,7 @@ bool wcd_swch_level_remove(struct wcd_mbhc *mbhc)
 }
 EXPORT_SYMBOL(wcd_swch_level_remove);
 
-static void wcd_mbhc_clr_and_turnon_hph_padac(struct wcd_mbhc *mbhc)
+static void __maybe_unused wcd_mbhc_clr_and_turnon_hph_padac(struct wcd_mbhc *mbhc)
 {
 	bool pa_turned_on = false;
 	u8 wg_time = 0;
