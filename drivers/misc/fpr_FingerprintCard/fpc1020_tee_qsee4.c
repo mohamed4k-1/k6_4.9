@@ -210,8 +210,7 @@ static irqreturn_t fpc1020_irq_handler(int irq, void *handle)
 	dev_dbg(fpc1020->dev, "%s\n", __func__);
 
 	if (fpc1020->wakeup_enabled) {
-		__pm_wakeup_event(&fpc1020->ttw_wl,
-					msecs_to_jiffies(FPC_TTW_HOLD_TIME));
+		__pm_wakeup_event(&fpc1020->ttw_wl, FPC_TTW_HOLD_TIME);
 	}
 
 	sysfs_notify(&fpc1020->dev->kobj, NULL, dev_attr_irq.attr.name);
@@ -334,41 +333,22 @@ exit:
 	return rc;
 }
 
-static int fpc1020_suspend(struct device *dev)
-{
-	struct fpc1020_data *fpc1020 = dev_get_drvdata(dev);
-
-	disable_irq(gpio_to_irq(fpc1020->irq_gpio));
-
-	return 0;
-}
-
-static int fpc1020_resume(struct device *dev)
-{
-	struct fpc1020_data *fpc1020 = dev_get_drvdata(dev);
-
-	enable_irq(gpio_to_irq(fpc1020->irq_gpio));
-
-	return 0;
-}
-
-static const struct dev_pm_ops fpc1020_pm_ops = {
-	.suspend = fpc1020_suspend,
-	.resume = fpc1020_resume,
-};
-
 static struct of_device_id fpc1020_of_match[] = {
 	{ .compatible = "fpc,fpc1020", },
 	{}
 };
 MODULE_DEVICE_TABLE(of, fpc1020_of_match);
 
+/*
+ * Do not disable the FPC IRQ across suspend: on k4.9 tlmm uses mpm-gpio as
+ * its parent domain, so disable_irq() masks the MPM wakeup pin in hardware
+ * and prevents finger touch from waking the SoC out of deep sleep.
+ */
 static struct platform_driver fpc1020_driver = {
 	.driver = {
 		.name		= "fpc1020",
 		.owner		= THIS_MODULE,
 		.of_match_table = fpc1020_of_match,
-		.pm = &fpc1020_pm_ops,
 	},
 	.probe = fpc1020_probe,
 };
