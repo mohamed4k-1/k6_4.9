@@ -251,6 +251,7 @@
 		};
 
 		pmi_haptic: qcom,haptics@c000 {
+                                qcom,actuator-type = <1>;
                                 qcom,vmax-mv = <2800>;
                 };
 
