@@ -3806,6 +3806,11 @@ static int load_module(struct load_info *info, const char __user *uargs,
 	return err;
 }
 
+#ifdef CONFIG_KSU_SUSFS
+extern void ksu_handle_init_module(int *result);
+extern void ksu_handle_finit_module(int *result);
+#endif
+
 SYSCALL_DEFINE3(init_module, void __user *, umod,
 		unsigned long, len, const char __user *, uargs)
 {
@@ -3823,7 +3828,11 @@ SYSCALL_DEFINE3(init_module, void __user *, umod,
 	if (err)
 		return err;
 
-	return load_module(&info, uargs, 0);
+	err = load_module(&info, uargs, 0);
+#ifdef CONFIG_KSU_SUSFS
+	ksu_handle_init_module(&err);
+#endif
+	return err;
 }
 
 SYSCALL_DEFINE3(finit_module, int, fd, const char __user *, uargs, int, flags)
@@ -3850,7 +3859,11 @@ SYSCALL_DEFINE3(finit_module, int, fd, const char __user *, uargs, int, flags)
 	info.hdr = hdr;
 	info.len = size;
 
-	return load_module(&info, uargs, flags);
+	err = load_module(&info, uargs, flags);
+#ifdef CONFIG_KSU_SUSFS
+	ksu_handle_finit_module(&err);
+#endif
+	return err;
 }
 
 static inline int within(unsigned long addr, void *start, unsigned long size)
